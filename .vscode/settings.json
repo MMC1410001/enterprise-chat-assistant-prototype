@@ -1,0 +1,26 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "cSpell.words": [
+    "ACMEASSIST",
+    "chatid",
+    "chromadb",
+    "INITDB",
+    "langchain",
+    "langgraph",
+    "openai",
+    "PRFAQ",
+    "qdrant",
+    "searxng",
+    "SEBI",
+    "supabase",
+    "Tavily"
+  ],
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "always"
+  },
+  "zencoder.enableRepoIndexing": true,
+  "[typescript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  }
+}

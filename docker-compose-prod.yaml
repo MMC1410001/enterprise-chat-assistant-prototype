@@ -1,0 +1,19 @@
+version: "3.8"
+
+services:
+  next:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: acmeassist_prod_image
+    command: npm start
+    container_name: acmeassist-prod
+    env_file: .env.prod
+    ports:
+      - '3001:3000'
+    networks:
+      - acmeassist_default
+
+networks:
+  acmeassist_default:
+    driver: bridge

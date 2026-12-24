@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  spaces        SpaceMember[] // References spaces the user is part of
+  createdSpaces String[]       // Stores Space IDs created by the user
+  threads       Thread[]       // Stores Thread IDs created by the user
+  messages      Message[]      // Stores Message IDs created by the user
+}
+
+model Account {
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String  @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerAccountId])
+}
+
+model Space {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  creatorId   String
+  members     SpaceMember[] // Stores user-space relationships
+  threads     Thread[]      // Stores Thread IDs
+}
+
+model SpaceMember {
+  id        String       @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  spaceId   String   @db.ObjectId
+  role      Role     @default(MEMBER)
+  joinedAt  DateTime @default(now())
+  user User @relation(fields: [userId], references: [id])
+  space Space @relation(fields: [spaceId], references: [id])
+
+}
+
+model Thread {
+  id          String       @id @map("_id")
+  title       String
+  type        String       @default("GENERAL")
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  markdown    String?
+  spaceId     String       @db.ObjectId
+  space       Space        @relation(fields: [spaceId], references: [id])
+  userId      String       @db.ObjectId
+  user        User         @relation(fields: [userId], references: [id])
+  messages    Message[]    // Embedded chat messages
+  markdownVersions MarkdownVersion[]  // Add this line
+  currentMarkdownVersion Int @default(1)  // Track current version
+}
+
+model Message {
+  id        String       @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String @db.ObjectId
+  threadId  String 
+  // role      MessageRole
+  role      String
+  content   String
+  createdAt DateTime     @default(now())
+  user User @relation(fields: [userId], references: [id])
+  thread Thread @relation(fields: [threadId], references: [id])
+}
+
+model MarkdownVersion {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  content     String
+  version     Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  threadId    String
+  thread      Thread   @relation(fields: [threadId], references: [id])
+  createdById String   @db.ObjectId
+  @@unique([threadId, version])
+}
+
+model VerificationRequest {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum ThreadType {
+  CHAT
+  PRFAQ
+  DOCUMENT
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+model Event {
+  id           String @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  description  String
+  url          String @default("")
+  location     String
+  startTime    DateTime @default(now())
+  endTime      DateTime @default(now())
+}

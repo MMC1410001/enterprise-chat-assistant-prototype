@@ -1,0 +1,21 @@
+version: "3.8"
+
+services:
+  next:
+    environment:
+      - NODE_OPTIONS=--max-old-space-size=4096
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+#    image: acmeassist_dev_image
+    command: npm start
+ #   container_name: Dev_Acmeassist
+    env_file: .env.dev
+    ports:
+      - '3000:3000'
+    networks:
+      - acmeassist_default
+
+networks:
+  acmeassist_default:
+    driver: bridge
